@@ -7,6 +7,10 @@ export async function runSimulation(additionalBlockedRoadIds = []) {
     headers: { "Content-Type": "application/json", "X-API-Key": API_KEY },
     body: JSON.stringify({ additional_blocked_road_ids: additionalBlockedRoadIds }),
   });
-  if (!res.ok) throw new Error(`Backend returned ${res.status}`);
+  if (!res.ok) {
+    const error = new Error(`Backend returned ${res.status}`);
+    error.status = res.status;
+    throw error;
+  }
   return res.json();
 }

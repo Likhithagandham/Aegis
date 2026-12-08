@@ -39,8 +39,14 @@ export default function App() {
       setMapData(result.map);
       setAdditionalBlockedRoadIds(blockedRoadIds);
       setApproved(false);
-    } catch {
-      setError("Backend not reachable. Start the FastAPI server and try again.");
+    } catch (simulationError) {
+      if (simulationError.status === 401) {
+        setError("API key rejected. Match VITE_API_KEY to AEGIS_API_KEY, then restart Vite.");
+      } else if (simulationError.status) {
+        setError(`Simulation request failed (${simulationError.status}). Check the backend logs.`);
+      } else {
+        setError("Backend not reachable. Start the FastAPI server and try again.");
+      }
     } finally {
       setLoading(false);
     }
