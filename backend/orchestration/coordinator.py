@@ -120,3 +120,29 @@ def run_pipeline(scenario: dict) -> dict:
         "deliveries": plan["deliveries"] if plan else [],
         "plan": plan,
     }
+
+
+def run_pipeline_graph(scenario: dict) -> dict:
+    from orchestration.graph import GRAPH
+
+    state = GRAPH.invoke({"scenario": scenario})
+    agents = [
+        {
+            "id": agent_id,
+            "name": name,
+            **state.get("agents", {}).get(agent_id, {"state": "Idle", "task": "Waiting"}),
+        }
+        for agent_id, name, _, _ in STEPS
+    ]
+    if state.get("failed"):
+        coordinator = {"id": "coordinator", "name": "Coordinator", "state": "Failed", "task": "No plan: an agent failed"}
+        plan = None
+    else:
+        plan = _build_plan(state)
+        coordinator = {"id": "coordinator", "name": "Coordinator", "state": "Done", "task": "Plan ready, awaiting human approval"}
+
+    return {
+        "agents": [*agents, coordinator],
+        "deliveries": plan["deliveries"] if plan else [],
+        "plan": plan,
+    }

@@ -8,31 +8,50 @@ import SupplyInventory from "./components/SupplyInventory";
 import AgentActivity from "./components/AgentActivity";
 import DeliveryTable from "./components/DeliveryTable";
 import VehicleFleet from "./components/VehicleFleet";
-import { agents as initialAgents, deliveries as initialDeliveries } from "./data/mockData";
+import {
+  agents as initialAgents,
+  blockedRoads,
+  deliveries as initialDeliveries,
+  roads,
+  villages,
+  warehouses,
+} from "./data/mockData";
 import { runSimulation } from "./services/api";
 
 export default function App() {
   const [agents, setAgents] = useState(initialAgents);
   const [deliveries, setDeliveries] = useState(initialDeliveries);
+  const [mapData, setMapData] = useState({ villages, warehouses, roads, blocked_roads: blockedRoads });
+  const [additionalBlockedRoadIds, setAdditionalBlockedRoadIds] = useState([]);
   const [plan, setPlan] = useState(null);
   const [approved, setApproved] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
 
-  async function handleRun() {
+  async function runWithClosures(blockedRoadIds) {
     setLoading(true);
     setError(null);
     try {
-      const result = await runSimulation();
+      const result = await runSimulation(blockedRoadIds);
       setAgents(result.agents);
       setDeliveries(result.deliveries);
       setPlan(result.plan);
+      setMapData(result.map);
+      setAdditionalBlockedRoadIds(blockedRoadIds);
       setApproved(false);
     } catch {
       setError("Backend not reachable. Start the FastAPI server and try again.");
     } finally {
       setLoading(false);
     }
+  }
+
+  function handleRun() {
+    return runWithClosures(additionalBlockedRoadIds);
+  }
+
+  function handleBlockRoad(roadId) {
+    return runWithClosures([...new Set([...additionalBlockedRoadIds, roadId])]);
   }
 
   function handleApprove() {
@@ -47,7 +66,12 @@ export default function App() {
         <OverviewCards deliveries={deliveries} />
         <MissionControl onRun={handleRun} loading={loading} error={error} />
         <ResponsePlan plan={plan} approved={approved} onApprove={handleApprove} />
-        <EmergencyMap />
+        <EmergencyMap
+          mapData={mapData}
+          deliveries={deliveries}
+          loading={loading}
+          onBlockRoad={handleBlockRoad}
+        />
         <div className="grid gap-6 lg:grid-cols-3">
           <div className="lg:col-span-2">
             <SupplyInventory />

@@ -26,3 +26,24 @@ def test_simulate_with_key_returns_plan():
     r = client.post("/api/simulate", headers={"X-API-Key": "test-key"})
     assert r.status_code == 200
     assert r.json()["plan"]["requires_approval"] is True
+
+
+def test_simulate_re_evaluates_an_additional_blocked_road():
+    r = client.post(
+        "/api/simulate",
+        headers={"X-API-Key": "test-key"},
+        json={"additional_blocked_road_ids": ["R2"]},
+    )
+    assert r.status_code == 200
+    result = r.json()
+    assert "R2" in [road["id"] for road in result["map"]["blocked_roads"]]
+    assert any(delivery["route_status"] == "Rerouted" for delivery in result["deliveries"])
+
+
+def test_simulate_rejects_unknown_road_id():
+    r = client.post(
+        "/api/simulate",
+        headers={"X-API-Key": "test-key"},
+        json={"additional_blocked_road_ids": ["unknown"]},
+    )
+    assert r.status_code == 422

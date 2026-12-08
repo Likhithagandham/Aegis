@@ -23,8 +23,8 @@ Agents exchange structured data: the Weather Agent's risk levels set the priorit
 ## Tech stack
 
 - Frontend: React, Vite, Tailwind CSS, Lucide, Recharts
-- Backend: Python, FastAPI, pytest
-- Planned: LangGraph orchestration, Ollama (local LLM), Google Maps Platform, Firestore, Cloud Run
+- Backend: Python, FastAPI, LangGraph, pytest
+- Optional integrations: Google Maps Platform, Ollama (local LLM), Firestore, Cloud Run
 
 ## Run locally
 
@@ -34,7 +34,7 @@ Backend:
 cd backend
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
-pip install fastapi "uvicorn[standard]" pydantic python-dotenv pytest httpx
+pip install fastapi "uvicorn[standard]" pydantic python-dotenv pytest httpx langgraph
 copy ..\.env.example .env      # then edit AEGIS_API_KEY
 uvicorn main:app --reload
 ```
@@ -44,7 +44,8 @@ Frontend:
 ```powershell
 cd frontend
 npm install
-# create .env.local containing: VITE_API_KEY=<same value as AEGIS_API_KEY>
+# create .env.local containing VITE_API_KEY=<same value as AEGIS_API_KEY>
+# Optional: add VITE_GOOGLE_MAPS_API_KEY with an HTTP-referrer-restricted Maps key
 npm run dev
 ```
 
@@ -65,8 +66,17 @@ Covers each agent, the full pipeline, shortage and blocked-road scenarios, agent
 - The API requires an `X-API-Key` header (constant-time comparison); CORS allows only the configured origin.
 - A key in frontend code is visible to anyone using the app, so this protects against casual misuse only. A production deployment would use real user authentication.
 
+## Simulated road re-evaluation
+
+Use the Emergency Map's road control to add a simulated blockage and rerun the
+agent workflow. The API validates road IDs and recalculates routes and deliveries.
+This changes only the simulation; it does not report or dispatch real vehicles.
+
 ## Limitations
 
 - Scenario, weather and road closures are simulated.
 - Each vehicle makes one trip; there is no multi-trip scheduling.
-- The map is currently a schematic, not Google Maps.
+- Without `VITE_GOOGLE_MAPS_API_KEY`, the map uses a schematic view. Google Maps
+	overlays still show simulated villages, warehouses, road closures and delivery
+	paths; they are not live operational routes. Restrict the browser key by HTTP
+	referrer and keep it out of source control.

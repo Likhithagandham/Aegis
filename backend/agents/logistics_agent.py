@@ -76,6 +76,7 @@ def run_logistics_agent(inventory_result, route_result, vehicles, warehouses) ->
                 "supplies": load,
                 "load_units": load_units(load),
                 "route": " → ".join(route["path"]),
+                "path": route["path"],
                 "route_status": route["status"],
                 "status": "Pending",  # waits for human approval
             })

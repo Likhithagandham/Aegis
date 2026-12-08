@@ -30,6 +30,17 @@ export const blockedRoads = [
   { id: "R1", name: "Highway link W1 to Village C", reason: "Flooded", from: "W1", to: "C" },
 ];
 
+export const roads = [
+  { id: "R1", from: "W1", to: "C" },
+  { id: "R2", from: "W1", to: "A" },
+  { id: "R3", from: "W1", to: "B" },
+  { id: "R4", from: "W2", to: "A" },
+  { id: "R5", from: "W2", to: "B" },
+  { id: "R6", from: "W2", to: "C" },
+  { id: "R7", from: "A", to: "C" },
+  { id: "R8", from: "A", to: "B" },
+];
+
 export const deliveries = []; // filled by Logistics Agent later
 
 // Agent states: Idle | Running | Done | Failed. Backend will drive these later.
