@@ -46,3 +46,26 @@ ROADS = [
     {"id": "R7", "from": "A", "to": "C"},
     {"id": "R8", "from": "A", "to": "B"},
 ]
+
+# Simulated weather feed (not real-time)
+WEATHER = {
+    "source": "Simulated",
+    "forecast": "Heavy rain expected to continue for 12 hours",
+    "worsening": True,
+    "rainfall_mm_24h": {"A": 140, "B": 80, "C": 190},
+}
+
+from copy import deepcopy
+
+
+def build_scenario() -> dict:
+    """Fresh copy of the full scenario so callers can't mutate the originals."""
+    return deepcopy({
+        "emergency": EMERGENCY,
+        "villages": VILLAGES,
+        "warehouses": WAREHOUSES,
+        "vehicles": VEHICLES,
+        "roads": ROADS,
+        "blocked_roads": BLOCKED_ROADS,
+        "weather": WEATHER,
+    })

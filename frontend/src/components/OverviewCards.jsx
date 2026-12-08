@@ -14,7 +14,7 @@ function Card({ icon: Icon, label, children }) {
   );
 }
 
-export default function OverviewCards({ deliveries }) {
+export default function OverviewCards({ deliveries = [] }) {
   const population = villages.reduce((sum, v) => sum + v.population, 0);
   const pending = deliveries.filter((d) => d.status === "Pending").length;
 

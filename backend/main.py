@@ -2,6 +2,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from data import sample_data
+from orchestration.coordinator import run_pipeline
 
 app = FastAPI(title="AEGIS API")
 
@@ -28,3 +29,8 @@ def scenario():
         "vehicles": sample_data.VEHICLES,
         "blocked_roads": sample_data.BLOCKED_ROADS,
     }
+
+
+@app.post("/api/simulate")
+def simulate():
+    return run_pipeline(sample_data.build_scenario())

@@ -37,7 +37,7 @@ export default function App() {
       <main className="mx-auto max-w-7xl space-y-8 p-6">
         <OverviewCards deliveries={deliveries} />
         <MissionControl onRun={handleRun} loading={loading} error={error} />
-        <EmergencyMap /> <div className="grid gap-6 lg:grid-cols-3"></div>
+        <EmergencyMap />
 
         <div className="grid gap-6 lg:grid-cols-3">
           <div className="lg:col-span-2">
